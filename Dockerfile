@@ -25,11 +25,15 @@ RUN F=projects/roles_de_pago_sj/src/env/env.${ENTORNO}.ts \
  && echo "URL que usará el front:" && grep -o "https://[^']*" "$F" \
  && sed -i -E "s#'\./env\.(dev|prod)'#'./env.${ENTORNO}'#" projects/roles_de_pago_sj/src/env/index.ts \
  && grep -q "env.${ENTORNO}" projects/roles_de_pago_sj/src/env/index.ts \
- && pnpm exec ng build roles_de_pago_sj --configuration production --base-href "${BASE_HREF}"
+ && pnpm exec ng build roles_de_pago_sj --configuration production --base-href "${BASE_HREF}" \
+ && printf 'DOMINIO_ACTUAL=%s\nAUTH_ACTUAL=%s\n' "$DOMINIO" "$AUTH" > /app/dominio-actual
 
 # --- ejecución ---
 # nginx que NO corre como root y escucha en 8080
 FROM nginxinc/nginx-unprivileged:stable-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/roles_de_pago_sj/browser/ /usr/share/nginx/html/roles-de-pago/
+# Los archivos son del usuario de nginx (101): así el script de arranque puede poner el dominio del servidor (-e DOMINIO=...)
+COPY --chown=101:101 --from=build /app/dist/roles_de_pago_sj/browser/ /usr/share/nginx/html/roles-de-pago/
+COPY --chown=101:101 --from=build /app/dominio-actual /usr/share/nginx/sirpa/dominio-actual
+COPY --chmod=755 docker/40-sirpa-dominio.sh /docker-entrypoint.d/40-sirpa-dominio.sh
 EXPOSE 8080

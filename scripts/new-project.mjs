@@ -49,7 +49,7 @@ async function getBasePath() {
     rl.question('Base-href: ', (answer) => {
       rl.close();
       const trimmed = answer.trim();
-      resolve(trimmed ? normalizeBasePath(trimmed) : null);
+      resolve(trimmed ? normalizeBasePath(trimmed) : '/');
     });
   });
 }
