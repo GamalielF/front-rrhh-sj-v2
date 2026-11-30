@@ -116,7 +116,7 @@
 [data-theme='refined'] .lumen-sidebar {
   background:
     linear-gradient(180deg, #0a2540 0%, rgba(10, 37, 64, 0) 11rem),
-    url('/assets/lumen/themes/refined/chrome-waves.svg') center / cover no-repeat,
+    url('../../../../base/src/assets/themes/refined/chrome-waves.svg') center / cover no-repeat,
     linear-gradient(180deg, #0a2540 0%, #09213a 55%, #06182c 100%);
   box-shadow: none;
 }
@@ -152,7 +152,7 @@
 
 [data-theme='refined'] .lumen-topbar {
   background:
-    url('/assets/lumen/themes/refined/topbar-mesh.svg') right center / cover no-repeat,
+    url('../../../../base/src/assets/themes/refined/topbar-mesh.svg') right center / cover no-repeat,
     linear-gradient(90deg, #0a2540 0%, #0d3258 65%, #0b2a4a 100%);
   border-bottom: 1px solid var(--lumen-chrome-border);
   box-shadow: 0 4px 20px -6px rgba(6, 24, 44, 0.22);
@@ -170,7 +170,7 @@
   position: relative;
   overflow: hidden;
   background:
-    url('/assets/lumen/themes/refined/chrome-waves.svg') center / cover no-repeat,
+    url('../../../../base/src/assets/themes/refined/chrome-waves.svg') center / cover no-repeat,
     linear-gradient(155deg, #0b57d0 0%, #0a2d57 58%, #071e38 100%);
 }
 

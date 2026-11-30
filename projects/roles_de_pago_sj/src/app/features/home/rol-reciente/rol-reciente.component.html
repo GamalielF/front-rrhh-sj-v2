@@ -41,8 +41,10 @@
     <p class="m-0 text-sm text-slate-600">
       Todavía no hay roles de pago publicados.
     </p>
-    <img src="assets/illustrations/rol-pago-vacio.png" alt="Sin roles de pago publicados"
+    <!-- Ilustración opcional: si el archivo no está en public/assets/illustrations/, se oculta en vez de verse rota -->
+    <img src="assets/illustrations/rol-pago-vacio.png" alt="" aria-hidden="true"
+      (error)="$any($event.target).hidden = true"
       class="h-24 w-auto object-contain opacity-90 select-none pointer-events-none" />
   </div>
   }
-</ui-card>
+</ui-card>
