@@ -22,17 +22,19 @@ describe('entornos', () => {
       typeof valor === 'string' ? [[prefijo + clave, valor] as [string, string]]
         : valor && typeof valor === 'object' ? textos(valor, `${prefijo}${clave}.`) : []);
 
-  it('el entorno de test tiene las mismas claves que desarrollo y no apunta a localhost', () => {
+  it('el entorno de pruebas tiene las mismas claves que desarrollo y usa rutas relativas del mismo sitio', () => {
     expect(textos(pruebas).map(([c]) => c).sort()).toEqual(textos(desarrollo).map(([c]) => c).sort());
     for (const [clave, valor] of textos(pruebas)) {
       expect(valor, clave).not.toMatch(/localhost|127\.0\.0\.1/);
-      if (/url$/i.test(clave)) expect(valor, clave).toMatch(/^https:\/\//);
+      // Modelo Argos: el nginx del contenedor del front reenvía estas rutas; una URL absoluta rompería ese esquema
+      if (/url$/i.test(clave)) expect(valor, clave).toMatch(/^\/(?!\/)/);
     }
   });
 
-  it('el backend de roles de pago de test termina en "/" porque el código le agrega la ruta sin separador', () => {
-    expect(pruebas.api.rolesPagoApiUrl.endsWith('/')).toBe(true);
-    expect(pruebas.api.rolesPagoApiUrl).toBe('https://pre-prod.coopsanjose.fin.ec/rrhh-roll-administration/');
+  it('las rutas de pruebas son las que reenvía nginx.conf', () => {
+    expect(pruebas.api.rolesPagoApiUrl).toBe('/rrhh-roll-administration/');
+    expect(pruebas.api.userProfileUrl.startsWith('/api-ad/')).toBe(true);
+    for (const url of Object.values(pruebas.auth)) expect(url.startsWith('/authenticator/')).toBe(true);
   });
 
   it('test nunca deja entrar sin credenciales', () => {

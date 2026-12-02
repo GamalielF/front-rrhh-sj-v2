@@ -1,0 +1,4 @@
+{
+  "host_test": "<servidor-de-pruebas>",
+  "port_test": "<puerto-sirpa, ej. 9444>"
+}

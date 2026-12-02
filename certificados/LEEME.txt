@@ -1,0 +1,4 @@
+Coloque aquí el certificado HTTPS (los mismos archivos que usa Argos):
+  coopsanjose_fin_ec.crt   (certificado + cadena intermedia)
+  coopsanjose_fin_ec.key   (clave privada)
+El contenedor del front los lee en /etc/nginx/ssl. Esta carpeta NO se sube a Git ni entra en la imagen.

@@ -1,0 +1,11 @@
+{
+  "db_url": "jdbc:mysql://sirpa-db:3306/test_rrhh_roll_administration_db?useUnicode=true&useSSL=false&serverTimezone=America/Guayaquil&allowPublicKeyRetrieval=true",
+  "db_username": "usr_rrhh_roll_administration",
+  "db_password": "<MISMA CLAVE QUE MYSQL_PASSWORD de sirpa.env>",
+  "cors_allowed_origins": "https://<servidor-de-pruebas>:<puerto-sirpa>",
+  "front_url": "https://<servidor-de-pruebas>:<puerto-sirpa>/",
+  "jwt_public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsf/sHrhlGhZ9DmTPRJmw\n7WMxh57qXPRX4Cx5rgEUk2bBHpsDHiWOk+VvkeMvMVqqNaEvOu0xwYojMK2rl+g/\ncWWO3dAmgVbB7/xv0Ux/Xjilp0RBRRAic9AUDaVd3O8zPuuHprkjxPhSwnAoh2Z4\n0pTdNyhtV8hBKegpOEOioj44skKHT94xJiLsOlTmz4Jk//CwxMI6Ok2fieHs/gHl\nlQTVlDSoH3UNQUxoKySEk/rZygkxC43V5jRnAEKEXc4a1+KBZCQsBC2z9iRk48gC\nwy+EE+f1mm6Ql8puCukoOdo2IW00EY/RMI4W7Jk2hdchUe4xxIUKvKyuFAcvymra\nRQIDAQAB\n-----END PUBLIC KEY-----\n",
+  "ad_url_base": "https://proxy.coopsanjose.fin.ec:8443/api/v1/analitics/Usuarios/busca-usuario",
+  "correo_api_url": "https://proxy.coopsanjose.fin.ec:8443/api/v1/analitics/notificaciones/exchange/send-prueba-masivo",
+  "correo_redirigir_a": ""
+}

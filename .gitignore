@@ -42,3 +42,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Despliegue con docker compose: claves y certificados NUNCA en Git
+sirpa.env
+certificados/*
+!certificados/LEEME.txt

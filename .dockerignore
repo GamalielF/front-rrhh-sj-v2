@@ -7,3 +7,5 @@ dist
 .agents
 docs
 *.md
+certificados
+sirpa.env

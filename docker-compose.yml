@@ -1,0 +1,87 @@
+# =====================================================================================================
+# SIRPA (Sistema de Roles de Pago) - servidor de PRUEBAS - mismo modelo que Argos
+#
+#   docker compose --env-file sirpa.env up -d          ->   https://<SERVIDOR>:<PUERTO_SIRPA>/
+#
+#   frontend (nginx + HTTPS, puerto publicado)  ──/rrhh-roll-administration/──>  backend (Spring Boot)  ──>  db (MySQL)
+#                                                                                      └──> Vault institucional (secretos)
+#            ├──/authenticator/──> login de test (pre-prod)
+#            └──/api-ad/─────────> datos del usuario (proxy :8443)
+#
+# Antes de levantar:
+#   1. Vault institucional: secret/coacsanjose/rrhh-roll-administration/test cargado (vault-test.json) y AppRole creado
+#   2. sirpa.env      copia de sirpa.env.ejemplo, completada
+#   3. certificados/  coopsanjose_fin_ec.crt y coopsanjose_fin_ec.key (los mismos de Argos; NO van en Git ni en la imagen)
+# =====================================================================================================
+name: sirpa
+
+services:
+  frontend:
+    image: coacsanjoseltda/apps-coacsanjose:${TAG_FRONT:-sirpa-frontend-v2}
+    container_name: sirpa-frontend
+    restart: always
+    ports:
+      - "${PUERTO_SIRPA:?Falta PUERTO_SIRPA en sirpa.env}:8443"     # único puerto publicado (HTTPS)
+    volumes:
+      - ./certificados:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+    networks:
+      - sirpa-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    image: coacsanjoseltda/apps-coacsanjose:${TAG_BACKEND:-sirpa-backend-v2}
+    container_name: sirpa-backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: test
+      SPRING_APPLICATION_NAME: rrhh-roll-administration              # Vault: secret/coacsanjose/rrhh-roll-administration[/test]
+      SERVER_SERVLET_CONTEXT_PATH: /rrhh-roll-administration
+      # Vault INSTITUCIONAL (AppRole de solo lectura). Todo lo demás (base, APIs, CORS, correo) lo lee de allí.
+      VAULT_URI: ${VAULT_URI:?Falta VAULT_URI en sirpa.env}
+      VAULT_ROLE_ID: ${VAULT_ROLE_ID:?Falta VAULT_ROLE_ID en sirpa.env}
+      VAULT_SECRET_ID: ${VAULT_SECRET_ID:?Falta VAULT_SECRET_ID en sirpa.env}
+      # Respaldo: si el Vault no trae jwt_public_key, usa la clave PÚBLICA del autenticador de test que viene en la imagen
+      JWT_PUBLIC_KEY_FILE: /app/certs/jwt-autenticador-test.pub
+      TZ: America/Guayaquil
+    volumes:
+      - sirpa-roles:/datos/roles-pago                                # PDF de los roles
+    networks:
+      - sirpa-network
+
+  db:
+    image: mysql:8.4
+    container_name: sirpa-db
+    restart: always
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    environment:
+      MYSQL_DATABASE: test_rrhh_roll_administration_db
+      MYSQL_USER: usr_rrhh_roll_administration
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en sirpa.env}
+      TZ: America/Guayaquil
+    volumes:
+      - sirpa-mysql:/var/lib/mysql
+    networks:
+      - sirpa-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  sirpa-network:
+    driver: bridge
+
+volumes:
+  sirpa-mysql:
+  sirpa-roles:

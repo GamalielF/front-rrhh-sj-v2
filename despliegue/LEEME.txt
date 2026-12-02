@@ -1,0 +1,34 @@
+SIRPA (rrhh-roll-administration) - Despliegue en el servidor de PRUEBAS (mismo modelo que Argos)
+==================================================================================================
+Archivos (en el repositorio front-rrhh-sj-v2):
+  docker-compose.yml           frontend (nginx + HTTPS) + backend + db (MySQL 8.4)
+  sirpa.env.ejemplo            variables del compose -> copiar como sirpa.env y completar
+  certificados/                coopsanjose_fin_ec.crt y coopsanjose_fin_ec.key (los de Argos)
+  despliegue/vault-test.json   secret/coacsanjose/rrhh-roll-administration/test
+  despliegue/vault-config.json secret/coacsanjose/rrhh-roll-administration/config
+  (docker-compose.local.yml y despliegue/vault-local-init.sh son solo para probar en un PC; no se usan en el servidor)
+
+Imagenes: coacsanjoseltda/apps-coacsanjose:sirpa-frontend-v2 y :sirpa-backend-v2 (sin claves ni certificados).
+
+1. Vault institucional
+   vault policy write rrhh-roll-administration - <<'POL'
+   path "secret/data/coacsanjose/rrhh-roll-administration"   { capabilities = ["read"] }
+   path "secret/data/coacsanjose/rrhh-roll-administration/*" { capabilities = ["read"] }
+   POL
+   vault write auth/approle/role/rrhh-roll-administration token_policies=rrhh-roll-administration token_ttl=1h token_max_ttl=24h
+   vault read -field=role_id auth/approle/role/rrhh-roll-administration/role-id          -> VAULT_ROLE_ID
+   vault write -f -field=secret_id auth/approle/role/rrhh-roll-administration/secret-id  -> VAULT_SECRET_ID
+   Completar los <...> de los .json (servidor, puerto, db_password = MYSQL_PASSWORD) y cargar:
+   vault kv put secret/coacsanjose/rrhh-roll-administration/test   @vault-test.json
+   vault kv put secret/coacsanjose/rrhh-roll-administration/config @vault-config.json
+   (correo_redirigir_a va VACIO: cada empleado recibe su aviso)
+
+2. Variables: cp sirpa.env.ejemplo sirpa.env && chmod 600 sirpa.env   (completar <...>)
+3. Certificado: copiar coopsanjose_fin_ec.crt y .key en certificados/
+4. Levantar:  docker login && docker compose --env-file sirpa.env up -d
+5. Comprobar: docker logs sirpa-backend  -> "Started RolPagosBackendFinalApplication"
+              https://<servidor>:<PUERTO_SIRPA>/  -> login de SIRPA
+
+Puertos: solo PUERTO_SIRPA (HTTPS, propuesto 9444). No usa 443, 7443, 9443, 9001, 8443 ni 8200.
+El backend y la base no publican puertos. El frontend reenvía /rrhh-roll-administration/ al backend,
+/authenticator/ al login de test y /api-ad/ a proxy.coopsanjose.fin.ec:8443 (mismo sitio, sin CORS).
