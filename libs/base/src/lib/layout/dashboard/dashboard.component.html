@@ -1,6 +1,6 @@
 <ui-dashboard-layout
-  [logoSrc]="logoSrc"
-  [logoCompactSrc]="logoCompactSrc"
+  [logoSrc]="displayLogoSrc"
+  [logoCompactSrc]="displayLogoCompactSrc"
   [appTitle]="appTitle"
   [showTitle]="showTitle"
   [navItems]="navItems"
@@ -22,5 +22,5 @@
   *ngIf="enableReauthModal"
   [systemTitle]="systemTitle"
   [systemDescription]="systemDescription"
-  [logoSrc]="reauthLogoSrc"
+  [logoSrc]="displayReauthLogoSrc"
 />

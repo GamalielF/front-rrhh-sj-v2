@@ -24,8 +24,13 @@ export class UserProfileService implements UserProfileLoader<UserSession> {
 
     const url = env.api.userProfileUrl;
 
+    // La API de consulta exige el token Bearer del autenticador. Se envía explícitamente el token de esta sesión
+    // (SKIP_AUTH evita que un 401 aquí dispare la renovación o el modal de reautenticación en pleno inicio de sesión).
+    const headers: Record<string, string> = context.token ? { Authorization: `Bearer ${context.token}` } : {};
+
     return this.api.get<UserProfileResponse>(url, {
       params: { codUsuario: context.username },
+      headers,
       context: new HttpContext().set(SKIP_AUTH, true),
     }).pipe(
       map((response) => {

@@ -19,6 +19,7 @@ import {
   DropdownItem,
 } from '@lumen/ui';
 import { AuthService } from '@lumen/auth';
+import { ThemeService } from '@lumen/core';
 import { LumenReauthModalComponent } from '../../features/reauth-modal';
 
 @Component({
@@ -38,9 +39,26 @@ import { LumenReauthModalComponent } from '../../features/reauth-modal';
 export class LumenDashboardComponent {
   protected router = inject(Router);
   protected authService = inject(AuthService);
+  private themeService = inject(ThemeService, { optional: true });
 
-  @Input() logoSrc = 'assets/lumen/img/logo-white.png';
-  @Input() logoCompactSrc = 'assets/lumen/img/logo-compact-white.png';
+  @Input() logoSrc?: string;
+  @Input() logoCompactSrc?: string;
+
+  get displayLogoSrc(): string {
+    return this.logoSrc || this.themeService?.assets().logoInverseSrc || 'assets/lumen/img/logo-white.png';
+  }
+
+  get displayLogoCompactSrc(): string {
+    return (
+      this.logoCompactSrc ||
+      this.themeService?.assets().logoCompactSrc ||
+      'assets/lumen/img/logo-compact-white.png'
+    );
+  }
+
+  get displayReauthLogoSrc(): string | undefined {
+    return this.reauthLogoSrc || this.themeService?.assets().logoSrc;
+  }
   @Input() appTitle = '';
   @Input() showTitle = false;
   @Input() nameFormat: UserProfileNameFormat = 'first-last';

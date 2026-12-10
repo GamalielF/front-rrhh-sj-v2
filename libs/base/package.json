@@ -7,6 +7,7 @@
     "@angular/forms": "^22.1.0",
     "@angular/router": "^22.1.0",
     "@lumen/auth": "0.0.1",
+    "@lumen/core": "0.0.1",
     "@lumen/ui": "0.0.1"
   },
   "dependencies": {

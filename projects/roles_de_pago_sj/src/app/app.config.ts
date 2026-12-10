@@ -46,7 +46,7 @@ export const appConfig: ApplicationConfig = {
     provideCore({
       localeId: 'es-CO',
     }),
-    provideTheme({ theme: 'refined' }),
+    provideTheme({ theme: 'christmas' }),
     provideUserProfileLoader(UserProfileService),
   ],
 };

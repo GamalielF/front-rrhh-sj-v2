@@ -17,6 +17,7 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService, AUTH_CONFIG } from '@lumen/auth';
+import { ThemeBackgroundEffect, ThemeService } from '@lumen/core';
 import { LUMEN_BASE_CONFIG, DEFAULT_LUMEN_BASE_CONFIG } from '../../tokens';
 import { normalizeUsername, isCapsLockActive } from './login.util';
 import {
@@ -25,6 +26,7 @@ import {
   FormComponent,
   IconComponent,
   RippleEffectComponent,
+  SnowEffectComponent,
   QrCodeComponent,
   PinInputComponent,
 } from '@lumen/ui';
@@ -40,6 +42,7 @@ import {
     FormComponent,
     IconComponent,
     RippleEffectComponent,
+    SnowEffectComponent,
     QrCodeComponent,
     PinInputComponent,
   ],
@@ -53,13 +56,37 @@ export class LumenLoginComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private baseConfig = inject(LUMEN_BASE_CONFIG, { optional: true });
+  private themeService = inject(ThemeService, { optional: true });
 
   @Input() systemTitle = this.baseConfig?.systemTitle ?? DEFAULT_LUMEN_BASE_CONFIG.systemTitle;
   @Input() systemDescription = this.baseConfig?.systemDescription ?? DEFAULT_LUMEN_BASE_CONFIG.systemDescription;
-  @Input() logoSrc = this.baseConfig?.logoSrc ?? DEFAULT_LUMEN_BASE_CONFIG.logoSrc;
+  @Input() logoSrc?: string;
   @Input() redirectUrl?: string;
-  @Input() backgroundImage = this.baseConfig?.backgroundImage ?? DEFAULT_LUMEN_BASE_CONFIG.backgroundImage;
+  @Input() backgroundImage?: string;
+  @Input() backgroundEffect?: ThemeBackgroundEffect;
   @Input() enableTotp = true;
+
+  get displayLogoSrc(): string {
+    return (
+      this.logoSrc ||
+      this.themeService?.assets().logoSrc ||
+      this.baseConfig?.logoSrc ||
+      DEFAULT_LUMEN_BASE_CONFIG.logoSrc
+    );
+  }
+
+  get displayBackgroundImage(): string {
+    return (
+      this.backgroundImage ??
+      this.themeService?.assets().backgroundImage ??
+      this.baseConfig?.backgroundImage ??
+      DEFAULT_LUMEN_BASE_CONFIG.backgroundImage
+    );
+  }
+
+  get displayBackgroundEffect(): ThemeBackgroundEffect {
+    return this.backgroundEffect ?? this.themeService?.backgroundEffect() ?? 'ripple';
+  }
 
   get targetRedirectUrl(): string {
     return this.redirectUrl || this.authConfig?.defaultRedirectUrl || '/home';

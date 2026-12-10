@@ -323,3 +323,4 @@ button:focus-visible,
 
 /* Themes */
 @import './styles/themes/refined.css';
+@import './styles/themes/christmas.css';

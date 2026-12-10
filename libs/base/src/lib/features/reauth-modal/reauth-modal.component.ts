@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { AuthService, ReauthService } from '@lumen/auth';
+import { ThemeService } from '@lumen/core';
 import {
   InputComponent,
   ButtonComponent,
@@ -37,6 +38,7 @@ export class LumenReauthModalComponent implements OnInit, OnDestroy {
   private reauthService = inject(ReauthService);
   private changeDetector = inject(ChangeDetectorRef);
   private baseConfig = inject(LUMEN_BASE_CONFIG, { optional: true });
+  private themeService = inject(ThemeService, { optional: true });
   private timer = new CountdownTimer();
   private statusSubscription?: Subscription;
 
@@ -75,7 +77,12 @@ export class LumenReauthModalComponent implements OnInit, OnDestroy {
   }
 
   get displayLogoSrc(): string {
-    return this.logoSrc || this.baseConfig?.logoSrc || DEFAULT_LUMEN_BASE_CONFIG.logoSrc;
+    return (
+      this.logoSrc ||
+      this.themeService?.assets().logoSrc ||
+      this.baseConfig?.logoSrc ||
+      DEFAULT_LUMEN_BASE_CONFIG.logoSrc
+    );
   }
 
   get activeUser(): ActiveUserInfo {

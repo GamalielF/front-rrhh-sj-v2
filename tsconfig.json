@@ -10,11 +10,24 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "paths": {
-      "@lumen/ui": ["./libs/ui/src/public-api.ts"],
-      "@lumen/auth": ["./libs/auth/src/public-api.ts"],
-      "@lumen/http": ["./libs/http/src/public-api.ts"],
-      "@lumen/base": ["./libs/base/src/public-api.ts"],
-      "@lumen/*": ["./libs/*/src/public-api.ts"]
+      "@lumen/ui": [
+        "./libs/ui/src/public-api.ts"
+      ],
+      "@lumen/auth": [
+        "./libs/auth/src/public-api.ts"
+      ],
+      "@lumen/http": [
+        "./libs/http/src/public-api.ts"
+      ],
+      "@lumen/base": [
+        "./libs/base/src/public-api.ts"
+      ],
+      "@lumen/core": [
+        "./libs/core/src/public-api.ts"
+      ],
+      "@lumen/*": [
+        "./libs/*/src/public-api.ts"
+      ]
     },
     "target": "ES2022",
     "module": "preserve"
@@ -26,6 +39,12 @@
   },
   "files": [],
   "references": [
+    {
+      "path": "./libs/core/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/core/tsconfig.spec.json"
+    },
     {
       "path": "./libs/ui/tsconfig.lib.json"
     },

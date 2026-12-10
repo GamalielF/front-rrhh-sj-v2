@@ -5,6 +5,7 @@
     "declaration": true,
     "declarationMap": true,
     "paths": {
+      "@lumen/core": ["../../dist/core"],
       "@lumen/ui": ["../../dist/shared-ui"],
       "@lumen/auth": ["../../dist/auth"],
       "@lumen/http": ["../../dist/http"]
