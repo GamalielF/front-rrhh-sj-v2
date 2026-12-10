@@ -28,6 +28,7 @@ export interface LoginResponse<TUser extends UserSession = UserSession> {
 export type TokenStorageType = 'localStorage' | 'sessionStorage' | 'memory' | 'cookie';
 export type RefreshMode = 'cookie' | 'body';
 export type ReauthMode = 'modal' | 'redirect';
+export type RolesSource = 'profile' | 'token' | 'both';
 
 export interface AuthConfig {
   loginUrl: string;
@@ -35,6 +36,8 @@ export interface AuthConfig {
   logoutUrl?: string;
   tokenName?: string;
   usernameClaim?: string | string[];
+  rolesSource?: RolesSource;
+  rolesClaim?: string | string[];
   defaultRedirectUrl?: string;
   loginRedirectUrl?: string;
   forbiddenRedirectUrl?: string;
@@ -46,12 +49,7 @@ export interface AuthConfig {
   persistUserInStorage?: boolean;
   enableDebugMode?: boolean;
   reauthMode?: ReauthMode;
-  /**
-   * Al abrir la aplicación SIN token guardado, ¿intentar entrar con la cookie de renovación?
-   * true (por defecto): si hay una sesión anterior viva, entra directo sin pedir credenciales.
-   * false: cada pestaña nueva pide iniciar sesión; la renovación solo se usa si ya había un token (vencido).
-   */
-  refreshOnStartup?: boolean;
+  excludedUrls?: (string | RegExp)[];
 }
 
 export interface UserProfileLoader<TUser extends UserSession = UserSession> {

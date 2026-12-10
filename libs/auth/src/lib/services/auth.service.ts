@@ -23,7 +23,7 @@ import {
   DEFAULT_AUTH_CONFIG,
   USER_PROFILE_LOADER,
 } from '../tokens/auth.token';
-import { getClaimFromToken, isTokenExpired } from '../utils/jwt.utils';
+import { getArrayClaimFromToken, getClaimFromToken, isTokenExpired } from '../utils/jwt.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -142,7 +142,11 @@ export class AuthService<TUser extends UserSession = UserSession> {
       .pipe(
         tap((profile) => {
           if (profile) {
-            this.setUser(profile, this.config.persistUserInStorage);
+            const enrichedProfile =
+              this.config.rolesSource === 'profile'
+                ? profile
+                : { ...profile, roles: this.resolveUserRoles(profile, token || null) };
+            this.setUser(enrichedProfile, this.config.persistUserInStorage);
           }
         }),
         catchError((error) => {
@@ -154,7 +158,11 @@ export class AuthService<TUser extends UserSession = UserSession> {
   setSession(token: string, user?: TUser, refreshToken?: string): void {
     this.setToken(token);
     if (user) {
-      this.setUser(user, this.config.persistUserInStorage);
+      const enrichedUser =
+        this.config.rolesSource === 'profile'
+          ? user
+          : { ...user, roles: this.resolveUserRoles(user, token) };
+      this.setUser(enrichedUser, this.config.persistUserInStorage);
     }
     if (refreshToken) {
       this.setRefreshToken(refreshToken);
@@ -217,6 +225,12 @@ export class AuthService<TUser extends UserSession = UserSession> {
     return getClaimFromToken(token, this.config.usernameClaim);
   }
 
+  getRolesFromToken(tokenString?: string): string[] {
+    const token = tokenString || this.getToken();
+    if (!token) return [];
+    return getArrayClaimFromToken(token, this.config.rolesClaim);
+  }
+
 
   getUser(): TUser | null {
     return this.userSubject.getValue() || this.getStoredUser();
@@ -277,15 +291,21 @@ export class AuthService<TUser extends UserSession = UserSession> {
       .pipe(
         tap((response) => {
           const newToken = response?.accessToken || (response as any)?.access_token;
-          if (!newToken) {
-            // Algunos servicios responden HTTP 200 con un error en el cuerpo ({"status":"401",...}).
-            // Sin token NO hay sesión: se trata como un fallo para que nadie entre sin iniciar sesión.
-            throw new Error('La renovación de la sesión no devolvió un token');
-          }
-          this.setToken(newToken);
-          const newRefreshToken = response?.refreshToken || (response as any)?.refresh_token;
-          if (newRefreshToken) {
-            this.setRefreshToken(newRefreshToken);
+          if (newToken) {
+            this.setToken(newToken);
+            const newRefreshToken = response?.refreshToken || (response as any)?.refresh_token;
+            if (newRefreshToken) {
+              this.setRefreshToken(newRefreshToken);
+            }
+            if (this.config.rolesSource !== 'profile') {
+              const currentUser = this.getUser();
+              if (currentUser) {
+                this.setUser(
+                  { ...currentUser, roles: this.resolveUserRoles(currentUser, newToken) },
+                  this.config.persistUserInStorage
+                );
+              }
+            }
           }
         }),
         catchError((error) => throwError(() => error))
@@ -298,14 +318,32 @@ export class AuthService<TUser extends UserSession = UserSession> {
     return !isTokenExpired(token);
   }
 
+  getRoles(): string[] {
+    return this.resolveUserRoles(this.getUser(), this.getToken());
+  }
+
+  private resolveUserRoles(user: TUser | null, token: string | null): string[] {
+    const profileRoles = Array.isArray(user?.roles) ? user.roles : [];
+    const tokenRoles = token ? this.getRolesFromToken(token) : [];
+
+    switch (this.config.rolesSource) {
+      case 'token':
+        return tokenRoles;
+      case 'both':
+        return Array.from(new Set([...profileRoles, ...tokenRoles]));
+      case 'profile':
+      default:
+        return profileRoles;
+    }
+  }
+
   hasRole(role: string): boolean {
-    const user = this.getUser();
-    if (!user || !user.roles) return false;
-    return user.roles.includes(role);
+    return this.getRoles().includes(role);
   }
 
   hasAnyRole(roles: string[]): boolean {
-    return roles.some((role) => this.hasRole(role));
+    const userRoles = this.getRoles();
+    return roles.some((role) => userRoles.includes(role));
   }
 
   logout(skipServerCall = false): Observable<void> {

@@ -18,10 +18,12 @@ import {
 import { Router } from '@angular/router';
 import { AuthService, AUTH_CONFIG } from '@lumen/auth';
 import { LUMEN_BASE_CONFIG, DEFAULT_LUMEN_BASE_CONFIG } from '../../tokens';
+import { normalizeUsername, isCapsLockActive } from './login.util';
 import {
   InputComponent,
   ButtonComponent,
   FormComponent,
+  IconComponent,
   RippleEffectComponent,
   QrCodeComponent,
   PinInputComponent,
@@ -36,6 +38,7 @@ import {
     InputComponent,
     ButtonComponent,
     FormComponent,
+    IconComponent,
     RippleEffectComponent,
     QrCodeComponent,
     PinInputComponent,
@@ -77,7 +80,7 @@ export class LumenLoginComponent implements OnInit, OnDestroy {
   private timerInterval?: any;
 
   loginForm: FormGroup = this.fb.group({
-    username: ['', [Validators.required]],
+    username: ['', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/)]],
     password: ['', [Validators.required]],
   });
 
@@ -86,6 +89,7 @@ export class LumenLoginComponent implements OnInit, OnDestroy {
   });
 
   isLoading = false;
+  isCapsLockOn = false;
   errorMessage = '';
 
   ngOnInit(): void {
@@ -153,11 +157,20 @@ export class LumenLoginComponent implements OnInit, OnDestroy {
   onSubmitCredentials(): void {
     if (this.loginForm.invalid) return;
 
+    const { username, password } = this.loginForm.value;
+    const normalizedUsername = normalizeUsername(username);
+    this.loginForm.patchValue({ username: normalizedUsername }, { emitEvent: false });
+
+    if (!normalizedUsername) {
+      this.loginForm.get('username')?.setErrors({ required: true });
+      this.loginForm.get('username')?.markAsTouched();
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
-    const { username, password } = this.loginForm.value;
 
-    this.authService.login(username, password).subscribe({
+    this.authService.login(normalizedUsername, password).subscribe({
       next: (response) => {
         this.isLoading = false;
 
@@ -169,6 +182,7 @@ export class LumenLoginComponent implements OnInit, OnDestroy {
 
         // Second factor required
         this.tempAccessToken = response.accessToken || null;
+        this.isCapsLockOn = false;
         this.loginForm.get('password')?.reset();
 
         if (response.otpauthUrl) {
@@ -213,6 +227,17 @@ export class LumenLoginComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  onPasswordModifierCheck(event: Event): void {
+    const capsLockState = isCapsLockActive(event);
+    if (capsLockState !== null) {
+      this.isCapsLockOn = capsLockState;
+    }
+  }
+
+  onPasswordBlur(): void {
+    this.isCapsLockOn = false;
   }
 
   backToCredentials(): void {

@@ -97,7 +97,7 @@ export class LumenDashboardComponent {
         }
         const name = (u['name'] as string) || u.username || 'DEFAULT_NAME';
         const username = u.username || 'DEFAULT_USERNAME';
-        const email = (u['email'] as string) || `${username}@coopsanjose.com`;
+        const email = (u['email'] as string) || `${username}@coopsanjose.fin.ec`;
         const roles = u.roles ?? [];
         return {
           id: u.id,

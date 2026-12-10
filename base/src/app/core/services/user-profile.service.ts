@@ -1,7 +1,8 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
-import { UserProfileLoader, UserSession } from '@lumen/auth';
+import { SKIP_AUTH, UserProfileLoader, UserSession } from '@lumen/auth';
 import { ApiService } from '@lumen/http';
 import { env } from '@env';
 import type { UserProfileResponse } from '@models';
@@ -25,9 +26,10 @@ export class UserProfileService implements UserProfileLoader<UserSession> {
 
     return this.api.get<UserProfileResponse>(url, {
       params: { codUsuario: context.username },
+      context: new HttpContext().set(SKIP_AUTH, true),
     }).pipe(
       map((response) => {
-        const item = response?.content?.[0];
+        const item = response?.data?.[0] ?? response?.content?.[0];
         if (!item) {
           return null;
         }
@@ -35,13 +37,14 @@ export class UserProfileService implements UserProfileLoader<UserSession> {
         const roles: string[] = Array.isArray(item.NOMBREROLES)
           ? item.NOMBREROLES
           : item.NOMBREROLES
-          ? [item.NOMBREROLES]
+          ? item.NOMBREROLES.split(',').map((role) => role.trim()).filter(Boolean)
           : [];
 
         return {
           id: item.IDENTIFICACION || item.CODIGOUSUARIO || 'DEFAULT_ID',
           username: item.CODIGOUSUARIO || context.username || 'DEFAULT_USERNAME',
           name: item.NOMBRE || 'DEFAULT_NAME',
+          email: item.EMAIL,
           roles,
           raw: item,
         };

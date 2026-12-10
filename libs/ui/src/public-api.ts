@@ -22,5 +22,8 @@ export * from './lib/components/avatar-icon';
 export * from './lib/components/ripple-effect';
 export * from './lib/components/data-table';
 
+// Directives
+export * from './lib/directives/disable-context-menu';
+
 // Layout
 export * from './lib/layout/dashboard-layout';

@@ -18,6 +18,7 @@ import {
   GridItemComponent,
   FormComponent,
   FormValidators,
+  DisableContextMenuDirective,
 } from '@lumen/ui';
 import { TestRow, DEMO_DATA, DEMO_DATA_TABLE_ROWS } from './test-page.model';
 import { DebugSectionComponent } from './components/debug-section';
@@ -40,6 +41,7 @@ import { DebugSectionComponent } from './components/debug-section';
     GridItemComponent,
     FormComponent,
     DebugSectionComponent,
+    DisableContextMenuDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './test-page.component.html',

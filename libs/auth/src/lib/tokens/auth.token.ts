@@ -1,3 +1,4 @@
+import { HttpContextToken } from '@angular/common/http';
 import { EnvironmentProviders, InjectionToken, Provider, Type, inject, provideAppInitializer } from '@angular/core';
 import { AuthConfig, UserProfileLoader, UserSession } from '../models/auth.models';
 import { AuthService } from '../services/auth.service';
@@ -7,6 +8,8 @@ export const DEFAULT_AUTH_CONFIG: Required<AuthConfig> = {
   mfaVerifyUrl: '/api/v1/auth/mfa/verify',
   tokenName: 'access_token',
   usernameClaim: 'sub',
+  rolesSource: 'profile',
+  rolesClaim: 'roles',
   defaultRedirectUrl: '/',
   loginRedirectUrl: '/login',
   logoutUrl: '/api/v1/auth/logout',
@@ -19,8 +22,14 @@ export const DEFAULT_AUTH_CONFIG: Required<AuthConfig> = {
   persistUserInStorage: false,
   enableDebugMode: false,
   reauthMode: 'modal',
-  refreshOnStartup: true,
+  excludedUrls: [],
 };
+
+/**
+ * HttpContextToken para omitir la inyección del header Authorization Bearer
+ * y el manejo automático de refresh/reauth en peticiones específicas.
+ */
+export const SKIP_AUTH = new HttpContextToken<boolean>(() => false);
 
 export const AUTH_CONFIG = new InjectionToken<AuthConfig>('AUTH_CONFIG');
 export const USER_PROFILE_LOADER = new InjectionToken<UserProfileLoader<any>>('USER_PROFILE_LOADER');

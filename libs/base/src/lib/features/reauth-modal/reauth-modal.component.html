@@ -7,16 +7,16 @@
   >
     <!-- Left brand panel -->
     <div
-      class="flex flex-col justify-between bg-gradient-to-br from-navy-200 via-navy-400 to-navy-900 md:w-5/12"
+      class="lumen-login-brand flex flex-col justify-between bg-gradient-to-br from-navy-200 via-navy-400 to-navy-900 md:w-5/12"
       aria-hidden="true"
     >
-      <div class="flex-[6] p-10 flex flex-col justify-center bg-navy-200">
+      <div class="lumen-login-brand-top flex-[6] p-10 flex flex-col justify-center bg-navy-200">
         <h1 class="text-2xl font-bold leading-tight text-white m-0">
           {{ displaySystemTitle }}
         </h1>
       </div>
 
-      <div class="hidden md:block flex-1 p-10 flex flex-col justify-center bg-navy-100">
+      <div class="lumen-login-brand-bottom hidden md:block flex-1 p-10 flex flex-col justify-center bg-navy-100">
         <p class="text-sm leading-relaxed text-white">
           {{ displaySystemDescription }}
         </p>
@@ -70,7 +70,7 @@
           >
             <ui-input
               label="Usuario"
-              placeholder="iquiroz"
+              placeholder="jzurita"
               prefixIcon="@tui.user"
               formControlName="username"
               [readonly]="true"

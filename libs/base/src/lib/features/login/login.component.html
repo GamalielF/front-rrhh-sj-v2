@@ -64,20 +64,41 @@
           >
             <ui-input
               label="Usuario"
-              placeholder="iquiroz"
+              placeholder="jzurita"
               prefixIcon="@tui.user"
               formControlName="username"
-              [customErrorMessages]="{ required: 'El usuario es requerido' }"
+              [customErrorMessages]="{
+                required: 'El usuario es requerido',
+                pattern: 'Solo se permiten letras'
+              }"
             />
 
-            <ui-input
-              type="password"
-              label="Contraseña"
-              placeholder="••••••••"
-              prefixIcon="@tui.lock"
-              formControlName="password"
-              [customErrorMessages]="{ required: 'La contraseña es requerida' }"
-            />
+            <div class="flex flex-col gap-1.5">
+              <ui-input
+                type="password"
+                label="Contraseña"
+                placeholder="••••••••"
+                prefixIcon="@tui.lock"
+                formControlName="password"
+                [customErrorMessages]="{ required: 'La contraseña es requerida' }"
+                (keydown)="onPasswordModifierCheck($event)"
+                (keyup)="onPasswordModifierCheck($event)"
+                (mousedown)="onPasswordModifierCheck($event)"
+                (focusout)="onPasswordBlur()"
+              />
+              <div
+                *ngIf="isCapsLockOn"
+                role="status"
+                aria-live="polite"
+                class="flex items-start gap-1.5 px-0.5 text-warning"
+              >
+                <ui-icon icon="@tui.arrow-big-up-dash" size="xs" class="flex-shrink-0 mt-0.5" />
+                <div class="flex flex-col leading-tight">
+                  <span class="text-xs font-medium">Bloq Mayús activado</span>
+                  <span class="text-[11px] text-muted">Es posible que escriba la contraseña incorrectamente.</span>
+                </div>
+              </div>
+            </div>
 
             <ui-button
               type="submit"

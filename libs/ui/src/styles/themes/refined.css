@@ -116,7 +116,7 @@
 [data-theme='refined'] .lumen-sidebar {
   background:
     linear-gradient(180deg, #0a2540 0%, rgba(10, 37, 64, 0) 11rem),
-    url('../../../../base/src/assets/themes/refined/chrome-waves.svg') center / cover no-repeat,
+    url('/assets/lumen/themes/refined/chrome-waves.svg') center / cover no-repeat,
     linear-gradient(180deg, #0a2540 0%, #09213a 55%, #06182c 100%);
   box-shadow: none;
 }
@@ -152,7 +152,7 @@
 
 [data-theme='refined'] .lumen-topbar {
   background:
-    url('../../../../base/src/assets/themes/refined/topbar-mesh.svg') right center / cover no-repeat,
+    url('/assets/lumen/themes/refined/topbar-mesh.svg') right center / cover no-repeat,
     linear-gradient(90deg, #0a2540 0%, #0d3258 65%, #0b2a4a 100%);
   border-bottom: 1px solid var(--lumen-chrome-border);
   box-shadow: 0 4px 20px -6px rgba(6, 24, 44, 0.22);
@@ -165,23 +165,27 @@
     var(--lumen-canvas);
 }
 
-/* Login */
-[data-theme='refined'] lumen-login .lumen-login-brand {
+/* Login and Reauth Modal */
+[data-theme='refined'] lumen-login .lumen-login-brand,
+[data-theme='refined'] lumen-reauth-modal .lumen-login-brand {
   position: relative;
   overflow: hidden;
   background:
-    url('../../../../base/src/assets/themes/refined/chrome-waves.svg') center / cover no-repeat,
+    url('/assets/lumen/themes/refined/chrome-waves.svg') center / cover no-repeat,
     linear-gradient(155deg, #0b57d0 0%, #0a2d57 58%, #071e38 100%);
 }
 
 [data-theme='refined'] lumen-login .lumen-login-brand-top,
-[data-theme='refined'] lumen-login .lumen-login-brand-bottom {
+[data-theme='refined'] lumen-login .lumen-login-brand-bottom,
+[data-theme='refined'] lumen-reauth-modal .lumen-login-brand-top,
+[data-theme='refined'] lumen-reauth-modal .lumen-login-brand-bottom {
   background: transparent;
   position: relative;
   z-index: 1;
 }
 
-[data-theme='refined'] lumen-login .lumen-login-brand-bottom {
+[data-theme='refined'] lumen-login .lumen-login-brand-bottom,
+[data-theme='refined'] lumen-reauth-modal .lumen-login-brand-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(6, 24, 44, 0.28);
   backdrop-filter: blur(8px);

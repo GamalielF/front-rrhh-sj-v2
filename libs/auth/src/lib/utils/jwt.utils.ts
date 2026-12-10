@@ -26,6 +26,22 @@ export function getClaimFromToken(token: string, claim: string | string[]): stri
   return null;
 }
 
+export function getArrayClaimFromToken(token: string, claim: string | string[]): string[] {
+  const payload = decodeJwt<Record<string, unknown>>(token);
+  if (!payload) return [];
+  const claims = Array.isArray(claim) ? claim : [claim];
+  for (const c of claims) {
+    const val = payload[c];
+    if (Array.isArray(val)) {
+      return val.filter((item): item is string => typeof item === 'string' && item.length > 0);
+    }
+    if (typeof val === 'string' && val) {
+      return [val];
+    }
+  }
+  return [];
+}
+
 export function isTokenExpired(token: string, bufferSeconds = 0): boolean {
   const payload = decodeJwt<{ exp?: number }>(token);
   if (!payload?.exp) return false;

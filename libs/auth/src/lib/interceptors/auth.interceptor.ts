@@ -5,14 +5,32 @@ import { throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 import { ReauthService } from '../services/reauth.service';
-import { AUTH_CONFIG, DEFAULT_AUTH_CONFIG } from '../tokens/auth.token';
+import { AUTH_CONFIG, DEFAULT_AUTH_CONFIG, SKIP_AUTH } from '../tokens/auth.token';
 import { addAuthHeader, handleTokenRefresh } from './token-refresh.handler';
 
+function isExcludedUrl(url: string, excludedUrls?: (string | RegExp)[]): boolean {
+  if (!excludedUrls?.length) {
+    return false;
+  }
+
+  return excludedUrls.some((pattern) =>
+    typeof pattern === 'string' ? url.includes(pattern) : pattern.test(url)
+  );
+}
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  if (req.context.get(SKIP_AUTH)) {
+    return next(req);
+  }
+
+  const config = inject(AUTH_CONFIG, { optional: true });
+  if (isExcludedUrl(req.url, config?.excludedUrls)) {
+    return next(req);
+  }
+
   const authService = inject(AuthService);
   const reauthService = inject(ReauthService);
   const router = inject(Router);
-  const config = inject(AUTH_CONFIG, { optional: true });
 
   const loginRedirectUrl = config?.loginRedirectUrl ?? DEFAULT_AUTH_CONFIG.loginRedirectUrl;
   const loginUrl = config?.loginUrl ?? DEFAULT_AUTH_CONFIG.loginUrl;
